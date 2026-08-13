@@ -1,0 +1,207 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keifei QR Verification - Installation</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      max-width: 600px;
+      width: 100%;
+      padding: 40px;
+    }
+    h1 { color: #333; margin-bottom: 10px; }
+    .subtitle { color: #666; margin-bottom: 30px; }
+    .steps { list-style: none; }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 30px;
+      padding-bottom: 30px;
+      border-bottom: 1px solid #eee;
+    }
+    .step:last-child { border-bottom: none; }
+    .step-number {
+      background: #667eea;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      flex-shrink: 0;
+      margin-right: 20px;
+    }
+    .step-content h3 { color: #333; margin-bottom: 8px; }
+    .step-content p { color: #666; line-height: 1.6; }
+    .button {
+      display: inline-block;
+      background: #667eea;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .button:hover { background: #764ba2; }
+    .info-box {
+      background: #f0f4ff;
+      border-left: 4px solid #667eea;
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 4px;
+    }
+    .status { text-align: center; margin-top: 20px; }
+    .status.success { color: #4CAF50; }
+    .status.error { color: #f44336; }
+    .status.loading { color: #2196F3; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>✓ Keifei QR Verification</h1>
+    <p class="subtitle">Easy Setup for Automatic QR Verification</p>
+
+    <ol class="steps">
+      <li class="step">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h3>Choose Your Platform</h3>
+          <p>Select your operating system to see platform-specific instructions.</p>
+          <select id="platformSelect" style="padding: 8px; width: 100%; margin-top: 10px;">
+            <option value="">Select Platform...</option>
+            <option value="desktop">Windows / macOS / Linux</option>
+            <option value="mobile">Mobile (iOS / Android)</option>
+          </select>
+        </div>
+      </li>
+
+      <li class="step" id="desktopStep" style="display: none;">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h3>Install Userscript Manager</h3>
+          <p>Download and install one of these extensions:</p>
+          <button class="button" onclick="window.open(''https://violentmonkey.github.io/'')">
+            Install Violentmonkey
+          </button>
+          <button class="button" onclick="window.open(''https://www.tampermonkey.net/'')">
+            Install Tampermonkey
+          </button>
+        </div>
+      </li>
+
+      <li class="step" id="mobileStep" style="display: none;">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h3>Install Mobile Browser</h3>
+          <p>For iOS, install browser with userscript support:</p>
+          <button class="button" onclick="window.open(''https://apps.apple.com/app/id1018395839'')">
+            Install Firefox iOS
+          </button>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h3>Install Keifei Userscript</h3>
+          <p>Click to open and install the Keifei QR Verification script:</p>
+          <button class="button" onclick="installUserscript()">
+            Install Keifei Script
+          </button>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="step-number">4</div>
+        <div class="step-content">
+          <h3>Verify Installation</h3>
+          <p>Test the connection to ensure everything is working:</p>
+          <button class="button" onclick="testConnection()">
+            Test Connection
+          </button>
+          <div id="testStatus"></div>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="step-number">5</div>
+        <div class="step-content">
+          <h3>Start Using</h3>
+          <p>Visit <strong>https://keifeipharma.com/en/qr-auth</strong> and upload a QR code. Verification happens automatically!</p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="info-box">
+      <strong>💡 Tip:</strong> The userscript works automatically when you upload a QR code. 
+      No manual action needed after installation!
+    </div>
+
+    <div id="statusMessage" class="status"></div>
+  </div>
+
+  <script>
+    const API_URL = window.location.origin;
+    let accessToken = null;
+
+    // Platform selection
+    document.getElementById("platformSelect").addEventListener("change", (e) => {
+      document.getElementById("desktopStep").style.display = e.target.value === "desktop" ? "flex" : "none";
+      document.getElementById("mobileStep").style.display = e.target.value === "mobile" ? "flex" : "none";
+    });
+
+    async function installUserscript() {
+      try {
+        // Get userscript content and open in new tab
+        window.open(API_URL + "/keifei-verification.userscript.js");
+      } catch (error) {
+        showStatus("Error: Could not load userscript", "error");
+      }
+    }
+
+    async function testConnection() {
+      const status = document.getElementById("testStatus");
+      status.innerHTML = '<div class="status loading">Testing connection...</div>';
+      
+      try {
+        const response = await fetch(API_URL + "/api/health");
+        if (response.ok) {
+          status.innerHTML = '<div class="status success">✓ Connection successful!</div>';
+        } else {
+          status.innerHTML = '<div class="status error">✗ Connection failed</div>';
+        }
+      } catch (error) {
+        status.innerHTML = '<div class="status error">✗ Error: ' + error.message + '</div>';
+      }
+    }
+
+    function showStatus(message, type) {
+      const el = document.getElementById("statusMessage");
+      el.textContent = message;
+      el.className = "status " + type;
+    }
+
+    // Initial check
+    testConnection();
+  </script>
+</body>
+</html>

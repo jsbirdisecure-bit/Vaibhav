@@ -1,0 +1,67 @@
+﻿# Dependencies
+node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Database
+data/
+*.json
+!src/scripts/init-db.js
+
+# Generated files
+dist/
+build/
+*.log
+.DS_Store
+
+# QR Codes
+qr-codes/
+qr-codes/*
+!qr-codes/.gitkeep
+
+# Backups
+data/backups/
+*.backup
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.sublime-project
+.sublime-workspace
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Production
+.env.production
+
+# Testing
+coverage/
+.nyc_output/
+test-results/
+
+# Session files
+sessions/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Temporary
+tmp/
+temp/
+*.tmp

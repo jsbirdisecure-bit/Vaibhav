@@ -1,0 +1,28 @@
+﻿version: ''3.8''
+
+services:
+  keifei-qr:
+    build: .
+    container_name: keifei-qr-verification
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DEBUG: "false"
+      DB_PATH: /app/data/db.json
+      CORS_ORIGIN: https://keifeipharma.com
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  keifei-data:
+    driver: local
