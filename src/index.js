@@ -25,8 +25,21 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const NODE_ENV = process.env.NODE_ENV || "development";
 
-// Security middleware
-app.use(helmet());
+// Trust proxy - important for rate limiting in proxied environments
+app.set('trust proxy', 1);
+
+// Security middleware - configure helmet properly
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", "data:", "https:"],
+    }
+  },
+  crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
 app.use(cors({
   origin: process.env.CORS_ORIGIN || "http://localhost:3000",
   credentials: true
@@ -44,6 +57,19 @@ app.use("/api/admin/", limiters.admin);
 // Static files
 app.use(express.static("public"));
 app.use("/admin", express.static("admin"));
+
+// HTML Routes - Serve static HTML files
+app.get("/install", (req, res) => {
+  res.sendFile(__dirname + "/../public/install.html");
+});
+
+app.get("/admin/", (req, res) => {
+  res.sendFile(__dirname + "/../admin/index.html");
+});
+
+app.get("/admin/index.html", (req, res) => {
+  res.sendFile(__dirname + "/../admin/index.html");
+});
 
 // Health check
 app.get("/api/health", (req, res) => {

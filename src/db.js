@@ -1,5 +1,4 @@
-﻿import { Low } from "lowdb";
-import { JSONFile } from "lowdb/node";
+﻿import { Low, JSONFile } from "lowdb";
 import path from "path";
 import { fileURLToPath } from "url";
 import { dirname } from "path";
@@ -37,7 +36,8 @@ let db = null;
 export async function getDatabase() {
   if (!db) {
     const adapter = new JSONFile(dbPath);
-    db = new Low(adapter, defaultData);
+    db = new Low(adapter);
+    db.data ||= defaultData;
     await db.read();
     
     // Ensure all required collections exist

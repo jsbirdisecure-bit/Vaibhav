@@ -7,7 +7,11 @@ export function createRateLimiters() {
     message: "Too many requests, please try again later",
     standardHeaders: true,
     legacyHeaders: false,
-    skip: (req) => process.env.NODE_ENV === "test"
+    skip: (req) => process.env.NODE_ENV === "test",
+    keyGenerator: (req) => {
+      // Use X-Forwarded-For if available (for proxied environments), otherwise use req.ip
+      return req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress;
+    }
   });
 
   const adminLimiter = rateLimit({
@@ -16,14 +20,20 @@ export function createRateLimiters() {
     message: "Too many admin requests, please try again later",
     standardHeaders: true,
     legacyHeaders: false,
-    skip: (req) => process.env.NODE_ENV === "test"
+    skip: (req) => process.env.NODE_ENV === "test",
+    keyGenerator: (req) => {
+      return req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress;
+    }
   });
 
   const verificationLimiter = rateLimit({
     windowMs: 60 * 60 * 1000, // 1 hour
     max: 200,
     message: "Too many verification requests",
-    skip: (req) => process.env.NODE_ENV === "test"
+    skip: (req) => process.env.NODE_ENV === "test",
+    keyGenerator: (req) => {
+      return req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress;
+    }
   });
 
   return {
@@ -39,6 +49,9 @@ export function createCustomLimiter(windowMs, max) {
     max,
     standardHeaders: true,
     legacyHeaders: false,
-    skip: (req) => process.env.NODE_ENV === "test"
+    skip: (req) => process.env.NODE_ENV === "test",
+    keyGenerator: (req) => {
+      return req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress;
+    }
   });
 }
