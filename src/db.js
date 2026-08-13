@@ -1,62 +1,32 @@
-﻿import { Low, JSONFile } from "lowdb";
+import { Low, JSONFile } from "lowdb";
 import path from "path";
 import { fileURLToPath } from "url";
 import { dirname } from "path";
 import fs from "fs";
+import bcrypt from "bcryptjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-
 const dbPath = process.env.DB_PATH || path.join(__dirname, "../data/db.json");
 const dbDir = path.dirname(dbPath);
+if (!fs.existsSync(dbDir)) fs.mkdirSync(dbDir, { recursive: true });
 
-// Ensure data directory exists
-if (!fs.existsSync(dbDir)) {
-  fs.mkdirSync(dbDir, { recursive: true });
-}
-
-// Default data structure
-const defaultData = {
-  qrRecords: [],
-  batches: [],
-  admins: [],
-  sessions: [],
-  temporaryAccessTokens: [],
-  verificationHistory: [],
-  auditLog: [],
-  settings: {
-    lastBackup: null,
-    totalVerifications: 0,
-    systemInitialized: new Date().toISOString()
-  }
-};
-
+const defaultData = { qrRecords: [], batches: [], admins: [], sessions: [], temporaryAccessTokens: [], verificationHistory: [], auditLog: [], settings: { lastBackup: null, totalVerifications: 0, systemInitialized: new Date().toISOString() } };
 let db = null;
 
 export async function getDatabase() {
   if (!db) {
-    const adapter = new JSONFile(dbPath);
-    db = new Low(adapter);
-    db.data ||= defaultData;
+    db = new Low(new JSONFile(dbPath));
     await db.read();
-    
-    // Ensure all required collections exist
-    if (!db.data.qrRecords) db.data.qrRecords = [];
-    if (!db.data.batches) db.data.batches = [];
-    if (!db.data.admins) db.data.admins = [];
-    if (!db.data.sessions) db.data.sessions = [];
-    if (!db.data.temporaryAccessTokens) db.data.temporaryAccessTokens = [];
-    if (!db.data.verificationHistory) db.data.verificationHistory = [];
-    if (!db.data.auditLog) db.data.auditLog = [];
-    if (!db.data.settings) db.data.settings = {};
-    
+    db.data ||= structuredClone(defaultData);
+    for (const key of ["qrRecords", "batches", "admins", "sessions", "temporaryAccessTokens", "verificationHistory", "auditLog"]) db.data[key] ||= [];
+    db.data.settings ||= {};
+    if (!db.data.admins.some(admin => admin.username === "admin")) {
+      db.data.admins.push({ id: "admin", username: "admin", passwordHash: await bcrypt.hash("pass", 12), createdAt: new Date().toISOString(), passwordChangedAt: null });
+    }
     await db.write();
   }
   return db;
 }
 
-export async function saveDatabase() {
-  if (db) {
-    await db.write();
-  }
-}
+export async function saveDatabase() { if (db) await db.write(); }

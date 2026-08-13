@@ -4,7 +4,7 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import dotenv from "dotenv";
 import { fileURLToPath } from "url";
-import { dirname } from "path";
+import { dirname, resolve } from "path";
 import { getDatabase } from "./db.js";
 import { logger } from "./utils/logger.js";
 import { createRateLimiters } from "./middleware/rateLimiting.js";
@@ -60,15 +60,15 @@ app.use("/admin", express.static("admin"));
 
 // HTML Routes - Serve static HTML files
 app.get("/install", (req, res) => {
-  res.sendFile(__dirname + "/../public/install.html");
+  res.sendFile(resolve(__dirname, "../public/install.html"));
 });
 
 app.get("/admin/", (req, res) => {
-  res.sendFile(__dirname + "/../admin/index.html");
+  res.sendFile(resolve(__dirname, "../admin/index.html"));
 });
 
 app.get("/admin/index.html", (req, res) => {
-  res.sendFile(__dirname + "/../admin/index.html");
+  res.sendFile(resolve(__dirname, "../admin/index.html"));
 });
 
 // Health check
